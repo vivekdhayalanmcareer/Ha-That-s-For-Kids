@@ -131,6 +131,7 @@ public class DoraStyleTeacher : MonoBehaviour
         Shuffle(allLetters);
     
         float radius = 2f;
+        float fixedZ = letterSpawnPoint.position.z; // Fixed Z for all letters
     
         for (int i = 0; i < allLetters.Count; i++)
         {
@@ -142,9 +143,14 @@ public class DoraStyleTeacher : MonoBehaviour
             }
 
             float angle = i * Mathf.PI * 2f / allLetters.Count;
-            Vector3 spawnPos = letterSpawnPoint.position + new Vector3(Mathf.Cos(angle) * radius, 0, Mathf.Sin(angle) * radius);
         
-            // Force -180 Y rotation for all letters
+            // Calculate X and Y, but use fixed Z position
+            Vector3 spawnPos = new Vector3(
+                letterSpawnPoint.position.x + Mathf.Cos(angle) * radius, 
+                letterSpawnPoint.position.y + Mathf.Sin(angle) * radius, 
+                fixedZ  // Fixed Z position for all letters
+            );
+        
             Quaternion fixedRotation = Quaternion.Euler(0, -180, 0);
             GameObject letterObj = Instantiate(letterPrefab, spawnPos, fixedRotation);
         
@@ -222,15 +228,17 @@ public class DoraStyleTeacher : MonoBehaviour
     IEnumerator FloatAnimationCoroutine(GameObject obj)
     {
         if (obj == null) yield break;
-
+    
         Vector3 startPos = obj.transform.position;
         float amplitude = 0.2f;
         float speed = 1f;
-
+    
         while (obj != null)
         {
+            // Only modify Y position, keep X and Z the same
+            Vector3 currentPos = obj.transform.position;
             float newY = startPos.y + Mathf.Sin(Time.time * speed) * amplitude;
-            obj.transform.position = new Vector3(obj.transform.position.x, newY, obj.transform.position.z);
+            obj.transform.position = new Vector3(currentPos.x, newY, currentPos.z);
             yield return null;
         }
     }
